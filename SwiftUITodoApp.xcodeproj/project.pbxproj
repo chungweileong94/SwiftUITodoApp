@@ -11,12 +11,11 @@
 		395A94232A51B0F20071FEB8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 395A94222A51B0F20071FEB8 /* Assets.xcassets */; };
 		395A94272A51B0F20071FEB8 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 395A94262A51B0F20071FEB8 /* Preview Assets.xcassets */; };
 		395A94332A51B1260071FEB8 /* TodoFormSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 395A942E2A51B1260071FEB8 /* TodoFormSheet.swift */; };
+		DE0200000000000000000001 /* TodoStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0200000000000000000002 /* TodoStyle.swift */; };
 		395A94342A51B1260071FEB8 /* TodoListItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 395A942F2A51B1260071FEB8 /* TodoListItem.swift */; };
 		395A94352A51B1260071FEB8 /* TodoListScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 395A94302A51B1260071FEB8 /* TodoListScreen.swift */; };
-		395A943E2A51B1B90071FEB8 /* Empty.json in Resources */ = {isa = PBXBuildFile; fileRef = 395A943D2A51B1B90071FEB8 /* Empty.json */; };
 		3992BC1B2A5DA1490042D122 /* TodoItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3992BC1A2A5DA1490042D122 /* TodoItem.swift */; };
 		3999D67B2A5EEBDE00790723 /* PreviewSampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3999D67A2A5EEBDE00790723 /* PreviewSampleData.swift */; };
-		39EE69D92A6259AD00E310DA /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 39EE69D82A6259AD00E310DA /* Lottie */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -26,9 +25,9 @@
 		395A94242A51B0F20071FEB8 /* SwiftUITodoApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SwiftUITodoApp.entitlements; sourceTree = "<group>"; };
 		395A94262A51B0F20071FEB8 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		395A942E2A51B1260071FEB8 /* TodoFormSheet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TodoFormSheet.swift; sourceTree = "<group>"; };
+		DE0200000000000000000002 /* TodoStyle.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TodoStyle.swift; sourceTree = "<group>"; };
 		395A942F2A51B1260071FEB8 /* TodoListItem.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TodoListItem.swift; sourceTree = "<group>"; };
 		395A94302A51B1260071FEB8 /* TodoListScreen.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TodoListScreen.swift; sourceTree = "<group>"; };
-		395A943D2A51B1B90071FEB8 /* Empty.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = Empty.json; sourceTree = "<group>"; };
 		3992BC1A2A5DA1490042D122 /* TodoItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoItem.swift; sourceTree = "<group>"; };
 		3999D67A2A5EEBDE00790723 /* PreviewSampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewSampleData.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -38,7 +37,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				39EE69D92A6259AD00E310DA /* Lottie in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -67,7 +65,6 @@
 			children = (
 				39D40BA92A60341900404804 /* Screens */,
 				3999D6792A5EEBB500790723 /* Support */,
-				395A943C2A51B1850071FEB8 /* Assets */,
 				395A943B2A51B16E0071FEB8 /* Models */,
 				395A942D2A51B1000071FEB8 /* Views */,
 				395A941E2A51B0F20071FEB8 /* SwiftUITodoAppApp.swift */,
@@ -90,6 +87,7 @@
 			isa = PBXGroup;
 			children = (
 				395A942E2A51B1260071FEB8 /* TodoFormSheet.swift */,
+				DE0200000000000000000002 /* TodoStyle.swift */,
 				395A942F2A51B1260071FEB8 /* TodoListItem.swift */,
 			);
 			path = Views;
@@ -101,14 +99,6 @@
 				3992BC1A2A5DA1490042D122 /* TodoItem.swift */,
 			);
 			path = Models;
-			sourceTree = "<group>";
-		};
-		395A943C2A51B1850071FEB8 /* Assets */ = {
-			isa = PBXGroup;
-			children = (
-				395A943D2A51B1B90071FEB8 /* Empty.json */,
-			);
-			path = Assets;
 			sourceTree = "<group>";
 		};
 		3999D6792A5EEBB500790723 /* Support */ = {
@@ -150,9 +140,6 @@
 			dependencies = (
 			);
 			name = SwiftUITodoApp;
-			packageProductDependencies = (
-				39EE69D82A6259AD00E310DA /* Lottie */,
-			);
 			productName = SwiftUITodoApp;
 			productReference = 395A941B2A51B0F20071FEB8 /* SwiftUITodoApp.app */;
 			productType = "com.apple.product-type.application";
@@ -181,9 +168,6 @@
 				Base,
 			);
 			mainGroup = 395A94122A51B0F10071FEB8;
-			packageReferences = (
-				39F821B42A6258B900205D8D /* XCRemoteSwiftPackageReference "lottie-ios" */,
-			);
 			productRefGroup = 395A941C2A51B0F20071FEB8 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -200,7 +184,6 @@
 			files = (
 				395A94272A51B0F20071FEB8 /* Preview Assets.xcassets in Resources */,
 				395A94232A51B0F20071FEB8 /* Assets.xcassets in Resources */,
-				395A943E2A51B1B90071FEB8 /* Empty.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -217,6 +200,7 @@
 				395A94342A51B1260071FEB8 /* TodoListItem.swift in Sources */,
 				3992BC1B2A5DA1490042D122 /* TodoItem.swift in Sources */,
 				395A94332A51B1260071FEB8 /* TodoFormSheet.swift in Sources */,
+				DE0200000000000000000001 /* TodoStyle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -445,24 +429,6 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		39F821B42A6258B900205D8D /* XCRemoteSwiftPackageReference "lottie-ios" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/airbnb/lottie-ios";
-			requirement = {
-				kind = revision;
-				revision = 173b119ae867719cdfaec85bf0ae971848a38d26;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		39EE69D82A6259AD00E310DA /* Lottie */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 39F821B42A6258B900205D8D /* XCRemoteSwiftPackageReference "lottie-ios" */;
-			productName = Lottie;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 395A94132A51B0F10071FEB8 /* Project object */;
 }

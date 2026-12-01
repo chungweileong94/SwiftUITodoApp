@@ -7,55 +7,61 @@
 
 import SwiftUI
 
-private struct TodoFormConfig {
-    var title: String = ""
-    var note: String = ""
-}
-
 struct TodoFormSheet: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) var dismiss
-    @State private var formConfig = TodoFormConfig()
-
-    func add() {
-        modelContext.insert(TodoItem(title: formConfig.title, note: formConfig.note))
-        dismiss()
-    }
-
-    func cancel() {
-        dismiss()
-    }
+    @Environment(\.dismiss) private var dismiss
+    @State private var title = ""
+    @State private var note = ""
 
     var body: some View {
-        NavigationView {
-            Form {
-                TextField("Title", text: $formConfig.title.animation(.bouncy))
-                ZStack(alignment: .topLeading) {
-                    if formConfig.note.isEmpty {
-                        Text("Note")
-                            .foregroundStyle(.placeholder)
-                            .opacity(0.5)
-                            .allowsHitTesting(false)
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    Text("New Todo")
+                        .font(.todoHeading(.largeTitle))
+                        .accessibilityAddTraits(.isHeader)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Title")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                        TextField("What needs doing?", text: $title, axis: .vertical)
+                            .font(.todoHeading(.title2))
+                            .lineLimit(1...4)
+                            .accessibilityLabel("Title")
                     }
-                    TextEditor(text: $formConfig.note)
-                        .padding(.horizontal, -4)
-                        .padding(.vertical, -8)
+                    Divider()
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label("Note", systemImage: "text.alignleft")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                        TextField("Add a note (optional)", text: $note, axis: .vertical)
+                            .lineLimit(3...10)
+                            .accessibilityLabel("Note")
+                    }
                 }
+                .frame(maxWidth: 560, alignment: .leading)
+                .padding(24)
+                .frame(maxWidth: .infinity)
             }
-            .navigationTitle("New Todo")
+            .background(TodoPaper())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(action: cancel) {
-                        Image(systemName: "xmark")
+                    Button { dismiss() } label: {
+                        Label("Cancel", systemImage: "xmark")
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(action: add) {
-                        Label("Done", systemImage: "checkmark")
+                    Button {
+                        modelContext.insert(TodoItem(title: title, note: note))
+                        dismiss()
+                    } label: {
+                        Label("Add Todo", systemImage: "checkmark")
                     }
-                    .disabled(formConfig.title.isEmpty)
                     .buttonStyle(.borderedProminent)
+                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
         }

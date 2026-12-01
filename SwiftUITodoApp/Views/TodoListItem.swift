@@ -11,12 +11,6 @@ struct TodoListItem: View {
     @Bindable var item: TodoItem
     var onDelete: (_ item: TodoItem) -> Void
     
-    static let dateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .full
-        return formatter
-    }()
-    
     func toggleDoneStatus() {
         withAnimation(.spring) {
             item.isDone.toggle()
@@ -28,17 +22,23 @@ struct TodoListItem: View {
             Button(action: toggleDoneStatus) {
                 Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 24))
-                    .foregroundColor(item.isDone ? .green : .gray)
+                    .foregroundStyle(item.isDone ? Color.completedTodo : .accentColor)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
-            VStack(alignment: .leading) {
-                Text(item.title)
-                    .strikethrough(item.isDone)
-                    .lineLimit(1)
-                Text("\(item.createdAt, formatter: Self.dateFormatter)")
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
+            .buttonStyle(.borderless)
+            .accessibilityLabel(item.isDone ? "Mark as Incomplete" : "Mark as Complete")
+            NavigationLink(value: item.id) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.title)
+                        .font(.todoHeading(.headline))
+                        .strikethrough(item.isDone)
+                        .lineLimit(2)
+                    Text(item.createdAt, format: .dateTime.month(.abbreviated).day().year())
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
-            Spacer()
         }
         .padding(.vertical, 8)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -47,7 +47,7 @@ struct TodoListItem: View {
                     item.isDone ? "Mark as Incomplete" : "Mark as Complete",
                     systemImage: item.isDone ? "minus.circle" : "checkmark.circle")
             }
-            .tint(item.isDone ? .yellow : .accentColor)
+            .tint(item.isDone ? .accentColor : .completedTodo)
             Button(role: .destructive, action: { onDelete(item) }) {
                 Label("Delete", systemImage: "trash")
             }

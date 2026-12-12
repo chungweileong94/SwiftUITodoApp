@@ -9,10 +9,11 @@ import SwiftUI
 
 struct TodoListItem: View {
     @Bindable var item: TodoItem
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var onDelete: (_ item: TodoItem) -> Void
     
     func toggleDoneStatus() {
-        withAnimation(.spring) {
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.24)) {
             item.isDone.toggle()
         }
     }
@@ -20,27 +21,38 @@ struct TodoListItem: View {
     var body: some View {
         HStack {
             Button(action: toggleDoneStatus) {
-                Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 24))
-                    .foregroundStyle(item.isDone ? Color.completedTodo : .accentColor)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+                ZStack {
+                    Circle().strokeBorder(Color.primary.opacity(0.36), lineWidth: 1.6)
+                    if item.isDone {
+                        Circle().fill(Color.completedTodo)
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(Color.paper)
+                    }
+                }
+                .frame(width: 23, height: 23)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(TodoPressStyle())
             .accessibilityLabel(item.isDone ? "Mark as Incomplete" : "Mark as Complete")
             NavigationLink(value: item.id) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.title)
-                        .font(.todoHeading(.headline))
+                        .font(.body.weight(item.isDone ? .regular : .semibold))
                         .strikethrough(item.isDone)
                         .lineLimit(2)
-                    Text(item.createdAt, format: .dateTime.month(.abbreviated).day().year())
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(item.isDone ? Color.taskSecondary : Color.primary)
+                    if !item.note.isEmpty && !item.isDone {
+                        Text(item.note)
+                            .font(.subheadline)
+                            .foregroundStyle(Color.taskSecondary)
+                            .lineLimit(1)
+                    }
                 }
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, item.isDone ? 6 : 12)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(action: toggleDoneStatus) {
                 Label(
@@ -57,7 +69,7 @@ struct TodoListItem: View {
 
 #if DEBUG
 struct TodoListItem_PreviewsController: View {
-    @State var item = TodoItem(title: "Todo Iten 1", note: "")
+    @State var item = TodoItem(title: "Todo Item 1", note: "")
     
     var body: some View {
         TodoListItem(item: item, onDelete: { _ in })
@@ -65,9 +77,8 @@ struct TodoListItem_PreviewsController: View {
     }
 }
 
-#Preview {
+#Preview(traits: .sizeThatFitsLayout) {
     TodoListItem_PreviewsController()
-        .previewLayout(.sizeThatFits)
 }
 #endif
 

@@ -2,166 +2,84 @@ import SwiftUI
 
 extension Color {
     static let completedTodo = Color("TodoComplete")
+    static let taskSecondary = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(white: 0.69, alpha: 1) : UIColor(white: 0.38, alpha: 1)
+    })
+    static let paper = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.069, green: 0.067, blue: 0.083, alpha: 1)
+            : UIColor(red: 0.976, green: 0.972, blue: 0.99, alpha: 1)
+    })
 }
 
 extension Font {
     static func todoHeading(_ style: TextStyle) -> Font {
-        .system(style, design: .serif, weight: .semibold)
+        .system(style, weight: .semibold)
     }
 }
 
-struct TodoPaper: View {
-    var tint: Color = .accentColor
-
-    var body: some View {
-        LinearGradient(colors: [tint.opacity(0.09), .clear],
-                       startPoint: .topLeading, endPoint: .center)
-            .background(Color(uiColor: .systemBackground))
-            .ignoresSafeArea()
-    }
-}
-
-struct TodoIllustration: View {
-    enum Subject { case checklist, selection }
-
-    let subject: Subject
+struct TodoPressStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private struct Frame {
-        var lift: Double = 0
-        var ink: CGFloat = 0
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.76 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .animation(.timingCurve(0.23, 1, 0.32, 1, duration: 0.14), value: configuration.isPressed)
     }
+}
+
+struct VelvetBackground: View {
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        Group {
-            if reduceMotion {
-                artwork(Frame(ink: 1))
-            } else {
-                KeyframeAnimator(initialValue: Frame(), repeating: true) { frame in
-                    artwork(frame)
-                } keyframes: { _ in
-                    KeyframeTrack(\.lift) {
-                        CubicKeyframe(1, duration: 0.8)
-                        CubicKeyframe(0, duration: 0.9)
-                        LinearKeyframe(0, duration: 2.5)
-                    }
-                    KeyframeTrack(\.ink) {
-                        LinearKeyframe(0, duration: 0.45)
-                        LinearKeyframe(1, duration: 0.55)
-                        LinearKeyframe(1, duration: 2.65)
-                        CubicKeyframe(0, duration: 0.55)
-                    }
-                }
+        RadialGradient(
+            colors: [Color.accentColor.opacity(scheme == .dark ? 0.19 : 0.13), .clear],
+            center: UnitPoint(x: 0.92, y: 0), startRadius: 0, endRadius: 380
+        )
+        .background(Color.paper)
+        .ignoresSafeArea()
+    }
+}
+
+struct TaskProgress: View {
+    let completed: Int
+    let total: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var fraction: Double { Double(completed) / Double(max(1, total)) }
+
+    var body: some View {
+        VStack(spacing: 11) {
+            HStack {
+                Text(total == completed ? "All done" : "\(total - completed) remaining")
+                    .foregroundStyle(Color.taskSecondary)
+                Spacer()
+                Text(fraction, format: .percent.precision(.fractionLength(0)))
+                    .foregroundStyle(Color.accentColor)
+                    .monospacedDigit()
             }
-        }
-        .frame(width: subject == .checklist ? 94 : 164, height: 112)
-        .padding(12)
-        .accessibilityHidden(true)
-    }
+            .font(.subheadline.weight(.medium))
 
-    @ViewBuilder
-    private func artwork(_ frame: Frame) -> some View {
-        switch subject {
-        case .checklist: checklist(frame)
-        case .selection: selection(frame)
-        }
-    }
-
-    private func selection(_ frame: Frame) -> some View {
-        HStack(alignment: .center, spacing: 4) {
-            VStack(alignment: .leading, spacing: 5) {
-                ForEach(0..<3) { index in
-                    HStack(spacing: 5) {
-                        Circle().strokeBorder(Color.accentColor, lineWidth: 1)
-                            .frame(width: 6, height: 6)
-                        Capsule().fill(Color.primary.opacity(0.25))
-                            .frame(width: index == 1 ? 24 : 18, height: 3)
-                    }
-                    .frame(width: 48, height: 15)
-                    .background {
-                        if index == 1 {
-                            RoundedRectangle(cornerRadius: 4)
-                                .fill(Color.accentColor.opacity(0.26 * frame.ink))
-                        }
+            // Keep each task visible on short lists and use a continuous bar on long lists.
+            let segments = total <= 16 ? total : 1
+            HStack(spacing: 5) {
+                ForEach(0..<segments, id: \.self) { index in
+                    GeometryReader { geometry in
+                        let fill = min(1, max(0, fraction * Double(segments) - Double(index)))
+                        Capsule().fill(Color.primary.opacity(0.10))
+                            .overlay(alignment: .leading) {
+                                Capsule().fill(Color.accentColor)
+                                    .frame(width: geometry.size.width * fill)
+                            }
                     }
                 }
             }
-            .frame(width: 62, height: 84)
-            .background(card)
-            .rotationEffect(.degrees(-6))
-
-            VStack(alignment: .leading, spacing: 10) {
-                Capsule().fill(Color.completedTodo.opacity(0.65))
-                    .frame(width: 16, height: 5)
-                Capsule().fill(Color.accentColor.opacity(0.8))
-                    .frame(width: 43, height: 5)
-                Divider()
-                VStack(alignment: .leading, spacing: 5) {
-                    Capsule().frame(width: 44, height: 3)
-                    Capsule().frame(width: 33, height: 3)
-                }
-                .foregroundStyle(.secondary.opacity(0.4))
-                .scaleEffect(x: frame.ink, y: 1, anchor: .leading)
-            }
-            .padding(12)
-            .frame(width: 82, height: 100)
-            .background(card)
-            .rotationEffect(.degrees(5 - 4 * frame.lift))
-            .offset(y: -3 * frame.lift)
+            .frame(height: 5)
+            .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: completed)
         }
-    }
-
-    private func checklist(_ frame: Frame) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.completedTodo.opacity(0.22))
-                .rotationEffect(.degrees(-11))
-                .offset(x: -6, y: 3)
-
-            VStack(alignment: .leading, spacing: 12) {
-                Capsule()
-                    .fill(Color.accentColor.opacity(0.8))
-                    .frame(width: 28, height: 4)
-                checklistLine(width: 38, ink: frame.ink)
-                checklistLine(width: 29)
-                checklistLine(width: 34)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(card)
-            .rotationEffect(.degrees(6 - 5 * frame.lift))
-            .offset(y: -4 * frame.lift)
-        }
-    }
-
-    private var card: some View {
-        RoundedRectangle(cornerRadius: 12)
-            .fill(Color(uiColor: .systemBackground))
-            .overlay {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.accentColor.opacity(0.06))
-                    .strokeBorder(Color.accentColor.opacity(0.28), lineWidth: 1)
-            }
-            .shadow(color: .black.opacity(0.07), radius: 4, y: 3)
-    }
-
-    private func checklistLine(width: CGFloat, ink: CGFloat = 0) -> some View {
-        HStack(spacing: 8) {
-            ZStack {
-                Circle().strokeBorder(Color.accentColor, lineWidth: 1)
-                Circle().fill(Color.completedTodo).opacity(ink)
-                Path { path in
-                    path.move(to: CGPoint(x: 3, y: 6))
-                    path.addLine(to: CGPoint(x: 5, y: 8))
-                    path.addLine(to: CGPoint(x: 9, y: 4))
-                }
-                .trim(from: 0, to: ink)
-                .stroke(Color(uiColor: .systemBackground),
-                        style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
-            }
-            .frame(width: 12, height: 12)
-            Capsule()
-                .fill(Color.primary.opacity(0.16))
-                .frame(width: width, height: 3)
-        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Progress")
+        .accessibilityValue("\(completed) of \(total) completed")
     }
 }
